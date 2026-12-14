@@ -1,0 +1,39 @@
+--!nolint
+--!nocheck
+
+local url = "https://star-scripts.com/api/game/apl"
+local req = (syn and syn.request) or (http and http.request) or http_request or request
+
+if not req then
+    warn("Your executor does not support HTTP requests (e.g., syn.request, http_request).")
+    return
+end
+
+local ok, res = pcall(function()
+    return req({
+        Url = url,
+        Method = "GET",
+        Headers = {
+            ["User-Agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        }
+    })
+end)
+
+if not ok or not res then
+    warn("Request failed. The site might be blocking it or it is offline.")
+    return
+end
+
+if res.StatusCode == 200 then
+    if setclipboard then
+        setclipboard(res.Body)
+        print("[SUCCESS] Source code copied to clipboard!")
+        print("Open a notepad and paste it to save.")
+    else
+        print("[SUCCESS] Fetched code, but your executor lacks setclipboard. Here is the code:")
+        print(res.Body)
+    end
+else
+    warn("Returned status code: " .. tostring(res.StatusCode))
+    warn("If it's 404, the file genuinely does not exist on their server anymore.")
+end
